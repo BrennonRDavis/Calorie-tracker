@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Flame-in-ring glyph, white only (Android tints status-bar icons). -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2.5A9.5,9.5 0,1 1,3.8 16.8L5.9,15.6A7.1,7.1 0,1 0,12 4.9Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11,7.5C11,9.5 10,10.2 10,11.9A2.1,2.1 0,0 0,14.2 11.9C14.2,10.2 13.2,9.5 13.2,7.5Z" />
+</vector>
