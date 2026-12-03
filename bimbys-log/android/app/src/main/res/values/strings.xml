@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bimby\'s Log</string>
+    <string name="title_activity_main">Bimby\'s Log</string>
+    <string name="package_name">com.brennon.bimbyslog</string>
+    <string name="custom_url_scheme">com.brennon.bimbyslog</string>
+</resources>

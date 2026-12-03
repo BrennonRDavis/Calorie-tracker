@@ -1,0 +1,63 @@
+name: Build Bimby's Log APK
+
+on:
+  push:
+    paths:
+      - 'bimbys-log/**'
+      - '.github/workflows/bimbys-log.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bimbys-log
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bimbys-log/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Copy the app into the Android project
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: bimbys-log/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          mkdir -p ../out
+          cp app/build/outputs/apk/release/app-release.apk "../out/BimbysLog-1.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BimbysLog-apk
+          path: bimbys-log/out/*.apk
+
+      - name: Publish release (download the APK from your phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: bimbys-log-v1.0.${{ github.run_number }}
+          name: Bimby's Log 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: bimbys-log/out/*.apk
+          body: |
+            Bimby's Log for Android.
+            On your phone: tap the .apk below, then allow "Install unknown apps" for your browser if asked.

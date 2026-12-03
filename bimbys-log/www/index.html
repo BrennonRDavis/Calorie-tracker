@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bimby's Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a gym notebook you open twice a day
+   IDEA a training log card: bumper-plate colours on an iron-black header
+   PICTURE today's log itself; trends draw body weight and top sets as true line charts
+   COLOUR white ground, iron #17191c band, bumper red accent, blue/yellow/green for series
+   TYPE Barlow Condensed display + Barlow text
+   LAYOUT one phone-width column, tabs in the header, sticky save bar at the foot */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--ink:light-dark(#121316,#eceef0);--mute:light-dark(#62666d,#9aa0a8);--line:light-dark(#e3e4e7,#2a2d32);--panel:light-dark(#f4f4f5,#17191c);--iron:#17191c;--red:light-dark(#d8301f,#ff5a47);--blue:light-dark(#1f5fd6,#6a96ff);--yel:light-dark(#c98f00,#f2b705);--grn:light-dark(#178a4a,#3cc47a);--teal:light-dark(#0b8794,#33c0cc);--vio:light-dark(#7a43c4,#a77cf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--iron);color:#f3f3f3;padding-top:20px}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:40px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.date{color:#c9ccd1;font-size:16px}
+.plates{display:flex;gap:4px;align-items:center}.plates i{display:block;width:9px;border-radius:2px}
+nav{display:flex;gap:4px;margin-top:16px}
+nav button{flex:1;background:none;border:0;color:#b9bcc2;font:600 17px Barlow,sans-serif;padding:12px 4px;border-bottom:3px solid transparent;cursor:pointer;min-height:48px}
+nav button[aria-selected=true]{color:#fff;border-color:var(--red)}
+nav button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+main{padding-block:20px 120px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.sum div{background:var(--bg);padding:10px 12px}
+.sum b{display:block;font:700 26px "Barlow Condensed",sans-serif;white-space:nowrap}
+.sum span{color:var(--mute);font-size:13px}
+.macro{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--panel);margin-bottom:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:22px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{font-size:26px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.card h2 small{font:500 14px Barlow,sans-serif;color:var(--mute)}
+.items{list-style:none;margin:0 0 12px;padding:0}
+.items li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0}
+.items .t{flex:1}
+.items .t b{display:block;font-weight:600}
+.items .t span{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.chips em{font-style:normal;font-size:13px;background:var(--panel);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.empty{color:var(--mute);font-size:15px;margin:0 0 12px}
+form{background:var(--panel);border-radius:10px;padding:12px;display:grid;gap:10px}
+.row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
+label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--mute) 45%,transparent);border-radius:8px;padding:10px;min-height:44px;width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.sets{display:grid;gap:6px}
+.set{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
+.set>span{font:700 18px "Barlow Condensed",sans-serif;color:var(--mute)}
+button{font:600 16px Barlow,sans-serif;cursor:pointer;border-radius:8px;min-height:44px}
+.btn{background:var(--ink);color:var(--bg);border:0;padding:10px 16px}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:8px 12px}
+.x{background:none;border:0;color:var(--mute);width:44px;font-size:22px;line-height:1}
+.x:hover{color:var(--red)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+.savebar .wrap{display:flex;align-items:center;gap:12px}
+.status{flex:1;font-size:15px;color:var(--mute)}
+.status.dirty{color:var(--red);font-weight:600}
+.save{background:var(--red);color:#fff;border:0;padding:12px 28px;font-size:18px}
+.save:disabled{opacity:.45;cursor:default}
+details.day{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+details.day summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:48px}
+details.day summary::-webkit-details-marker{display:none}
+details.day summary b{font:700 20px "Barlow Condensed",sans-serif}
+details.day summary span{color:var(--mute);font-size:14px}
+.dbody{padding:0 14px 14px}
+.dbody h3{font-size:15px;margin:10px 0 2px}
+.dbody p{margin:0;font-size:15px}
+.fig{position:relative;height:280px;margin-top:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.kpi{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:4px}
+.kpi b{font:700 34px "Barlow Condensed",sans-serif;display:block;line-height:1}
+.kpi span{font-size:13px;color:var(--mute)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.tog button{background:var(--panel);border:1px solid transparent;color:var(--ink);padding:6px 12px;min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--ink)}
+.tog{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tog button{display:flex;align-items:center;gap:6px}
+.tog button i{width:12px;height:12px;border-radius:3px;border:2px solid currentColor}
+.tog button[aria-pressed=false]{opacity:.55}
+.tog button[aria-pressed=false] i{background:none!important}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
+@media(max-width:480px){h1{font-size:34px}.card{padding:14px 12px}}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .6s}@keyframes fl{from{background:color-mix(in srgb,var(--yel) 35%,transparent)}}}
+</style></head><body>
+<header><div class="wrap">
+  <div class="top"><div><h1>Bimby's Log</h1><div class="date" id="hdrDate">Today</div></div>
+  <img src="sword.png" alt="" width="38" height="64" style="display:block"></div>
+  <nav role="tablist"><button role="tab" data-v="today" aria-selected="true">Today</button><button role="tab" data-v="history" aria-selected="false">History</button><button role="tab" data-v="trends" aria-selected="false">Trends</button></nav>
+</div></header>
+<main class="wrap">
+<section id="v-today">
+  <div class="sum" id="sum"></div>
+  <div class="macro" id="macroBar"></div>
+  <div class="legend" id="macroLeg"></div>
+  <div class="card"><h2>Weigh-in</h2>
+    <div class="row"><label for="bw">Weight (lb)<input id="bw" type="number" inputmode="decimal" step="0.1" placeholder="182.4"></label>
+    <label for="bf">Body fat (%)<input id="bf" type="number" inputmode="decimal" step="0.1" placeholder="18.5"></label>
+    <label for="sm">Muscle (lb)<input id="sm" type="number" inputmode="decimal" step="0.1" placeholder="84.0"></label></div>
+    <p class="note">Muscle means skeletal muscle mass, as your scale reports it.</p>
+    <div class="acts" style="align-items:center;margin-top:10px"><button class="btn" id="logW" type="button">Log weight</button><span id="wNote" style="font-size:14px;color:var(--mute)"></span></div></div>
+  <div class="card"><h2>Workouts <small id="liftCount"></small></h2>
+    <ul class="items" id="lifts"></ul>
+    <form id="liftForm" autocomplete="off">
+      <label for="liftName">Lift name<input id="liftName" list="liftNames" placeholder="Bench press" required></label>
+      <div class="sets" id="sets"></div>
+      <div class="acts"><button type="button" class="ghost" id="addSet">+ Add set</button><button class="btn" id="liftBtn">Add lift</button><button type="button" class="ghost" id="liftCancel" hidden>Cancel</button></div>
+    </form></div>
+  <div class="card"><h2>Meals <small id="mealCount"></small></h2>
+    <ul class="items" id="meals"></ul>
+    <form id="mealForm" autocomplete="off">
+      <label for="mName">Food or meal<input id="mName" list="mealNames" placeholder="Chicken rice bowl" required></label>
+      <div class="row">
+        <label for="mCal">Calories<input id="mCal" type="number" inputmode="numeric" min="0" required></label>
+        <label for="mP">Protein g<input id="mP" type="number" inputmode="decimal" min="0"></label>
+        <label for="mC">Carbs g<input id="mC" type="number" inputmode="decimal" min="0"></label>
+        <label for="mF">Fat g<input id="mF" type="number" inputmode="decimal" min="0"></label>
+      </div>
+      <div class="acts"><button class="btn">Add meal</button></div>
+      <p class="note" style="margin:0">Type a food you've logged before and its macros fill in.</p>
+    </form></div>
+  <div class="card"><h2>Cardio <small id="cardioCount"></small></h2>
+    <ul class="items" id="cardio"></ul>
+    <form id="cardioForm" autocomplete="off">
+      <div class="row"><label for="cAct">Activity<input id="cAct" list="cardioNames" placeholder="Incline walk" required></label>
+      <label for="cMin">Minutes<input id="cMin" type="number" inputmode="numeric" min="1" required></label></div>
+      <div class="acts"><button class="btn">Add cardio</button></div>
+    </form></div>
+</section>
+<section id="v-history" hidden>
+  <div id="histList"></div>
+  <div class="acts" style="margin-top:20px" id="histActs"></div>
+</section>
+<section id="v-trends" hidden>
+  <div class="card"><h2>Body composition</h2>
+    <div class="seg" id="metricSeg" style="margin-bottom:12px"><button data-m="0">Weight</button><button data-m="1">Body fat</button><button data-m="2">Muscle</button></div>
+    <div class="kpi" id="bwKpi"></div>
+    <div class="seg" id="rangeSeg"><button data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="0">All</button></div>
+    <div class="fig" id="bwFig"><svg id="bwSvg"></svg></div></div>
+  <div class="card"><h2><span id="exTitle">Highest weight by lift</span> <small id="exSub">top set each day</small></h2>
+    <div class="seg" id="liftSeg" style="margin-bottom:8px"><button data-l="0">Highest weight</button><button data-l="1">Total volume</button></div>
+    <div class="tog" id="exTog"></div>
+    <div class="fig" id="exFig"><svg id="exSvg"></svg></div>
+    <div class="kpi" id="exKpi" style="margin-top:10px"></div></div>
+  <div id="trendEmpty"></div>
+</section>
+</main>
+<div class="savebar"><div class="wrap"><div class="status" id="status">Nothing logged yet today</div><button class="save" id="saveBtn" disabled>Save day</button></div></div>
+<datalist id="liftNames"></datalist><datalist id="mealNames"></datalist><datalist id="cardioNames"></datalist>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtDate=(k,o)=>parseKey(k).toLocaleDateString(undefined,o||{weekday:'long',month:'long',day:'numeric'});
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const blank=date=>({date,bw:null,bf:null,sm:null,lifts:[],meals:[],cardio:[]});
+const METRICS=[{k:'bw',n:'body weight',u:' lb',c:'--red',up:false},{k:'bf',n:'body fat',u:'%',c:'--yel',up:false},{k:'sm',n:'skeletal muscle',u:' lb',c:'--blue',up:true}];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const COLORS=['--red','--blue','--yel','--grn','--teal','--vio'];
+const LS='ironlog.days';
+
+let days={}, todayKey=keyOf(new Date()), draft=blank(todayKey), dirty=false, savedAt=null;
+let col=null, view='today', range=30, metric=0, liftMode=0, editLift=null, shownEx=null, confirmDel=null, confirmClear=false;
+
+/* ---------- storage ---------- */
+function loadLocal(){try{days=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){days={}}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}}
+async function persist(day){days[day.date]=clone(day);saveLocal();if(col){try{await col.doc(day.date).set(clone(day))}catch(e){setStatus('Could not sync: '+(e&&e.code||'error'),true)}}}
+async function remove(k){delete days[k];saveLocal();if(col){try{await col.doc(k).delete()}catch(e){}}}
+
+/* ---------- derived ---------- */
+const totals=d=>{const t={cal:0,p:0,c:0,f:0,vol:0,sets:0,min:0};d.meals.forEach(m=>{t.cal+=num(m.cal);t.p+=num(m.p);t.c+=num(m.c);t.f+=num(m.f)});d.lifts.forEach(l=>l.sets.forEach(s=>{t.sets++;t.vol+=num(s.r)*num(s.w)}));d.cardio.forEach(c=>t.min+=num(c.min));return t};
+const top=l=>Math.max(0,...l.sets.map(s=>num(s.w)));
+const allDays=()=>{const o={...days};if(dirty||draft.lifts.length||draft.meals.length||draft.cardio.length||draft.bw||draft.bf||draft.sm)o[todayKey]=draft;return Object.values(o).sort((a,b)=>a.date<b.date?-1:1)};
+const r1=n=>Math.round(n*10)/10;
+
+/* ---------- today ---------- */
+function setDirty(){dirty=true;renderToday()}
+function setStatus(t,bad){const s=$('status');s.textContent=t;s.classList.toggle('dirty',!!bad)}
+function renderToday(){
+  $('hdrDate').textContent=fmtDate(todayKey);
+  const t=totals(draft);
+  $('sum').innerHTML=[[Math.round(t.cal),'calories'],[Math.round(t.p)+'g','protein'],[Math.round(t.c)+'g','carbs'],[Math.round(t.f)+'g','fat'],[t.sets,'sets lifted'],[t.min,'cardio min']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const kc={p:t.p*4,c:t.c*4,f:t.f*9},tot=kc.p+kc.c+kc.f||1;
+  $('macroBar').innerHTML=[['p','--blue'],['c','--yel'],['f','--red']].map(([k,c])=>`<i style="width:${kc[k]/tot*100}%;background:var(${c})"></i>`).join('');
+  $('macroLeg').innerHTML=[['Protein','p','--blue'],['Carbs','c','--yel'],['Fat','f','--red']].map(([n,k,c])=>`<span><i style="background:var(${c})"></i>${n} ${Math.round(kc[k]/tot*100)}% of calories</span>`).join('');
+  ['bw','bf','sm'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=draft[k]??''});
+  $('lifts').innerHTML=draft.lifts.map(l=>`<li><div class="t"><b>${esc(l.name)}</b><span>${l.sets.length} sets · top ${esc(top(l))} lb</span><div class="chips">${l.sets.map(s=>`<em>${esc(s.r)} × ${esc(s.w)} lb</em>`).join('')}</div></div><button class="ghost" data-edit="${l.id}">Edit</button><button class="x" data-del="lifts:${l.id}" aria-label="Remove ${esc(l.name)}">×</button></li>`).join('')||'<p class="empty">No lifts yet. Add your first one below.</p>';
+  $('liftCount').textContent=draft.lifts.length?draft.lifts.length+' lifts · '+Math.round(t.vol).toLocaleString()+' lb volume':'';
+  $('meals').innerHTML=draft.meals.map(m=>`<li><div class="t"><b>${esc(m.name)}</b><span>${esc(m.cal)} cal · P ${esc(m.p)}g · C ${esc(m.c)}g · F ${esc(m.f)}g</span></div><button class="x" data-del="meals:${m.id}" aria-label="Remove ${esc(m.name)}">×</button></li>`).join('')||'<p class="empty">No food logged yet.</p>';
+  $('mealCount').textContent=draft.meals.length?draft.meals.length+' items':'';
+  $('cardio').innerHTML=draft.cardio.map(c=>`<li><div class="t"><b>${esc(c.act)}</b><span>${esc(c.min)} minutes</span></div><button class="x" data-del="cardio:${c.id}" aria-label="Remove ${esc(c.act)}">×</button></li>`).join('')||'<p class="empty">No cardio yet.</p>';
+  $('cardioCount').textContent=t.min?t.min+' min total':'';
+  weightNote();
+  $('saveBtn').disabled=!dirty;
+  if(dirty)setStatus('Unsaved changes',true);
+  else setStatus(savedAt?'Saved at '+savedAt:(days[todayKey]?'Saved':'Nothing logged yet today'));
+  fillLists();
+}
+function fillLists(){
+  const ad=Object.values(days).concat([draft]);
+  const uniq=a=>[...new Set(a.filter(Boolean))].sort();
+  $('liftNames').innerHTML=uniq(ad.flatMap(d=>d.lifts.map(l=>l.name))).map(n=>`<option value="${esc(n)}">`).join('');
+  $('mealNames').innerHTML=uniq(ad.flatMap(d=>d.meals.map(m=>m.name))).map(n=>`<option value="${esc(n)}">`).join('');
+  $('cardioNames').innerHTML=uniq(ad.flatMap(d=>d.cardio.map(c=>c.act))).map(n=>`<option value="${esc(n)}">`).join('');
+}
+function setRow(i,r,w){return `<div class="set"><span>${i+1}</span><input type="number" inputmode="numeric" min="0" placeholder="Reps" aria-label="Set ${i+1} reps" value="${esc(r)}"><input type="number" inputmode="decimal" min="0" step="0.5" placeholder="Weight lb" aria-label="Set ${i+1} weight" value="${esc(w)}"><button type="button" class="x" data-rmset="${i}" aria-label="Remove set ${i+1}">×</button></div>`}
+function readSets(){return [...$('sets').querySelectorAll('.set')].map(r=>{const[a,b]=r.querySelectorAll('input');return{r:a.value,w:b.value}})}
+function drawSets(s){$('sets').innerHTML=s.map((x,i)=>setRow(i,x.r,x.w)).join('')}
+function resetLift(){editLift=null;$('liftName').value='';drawSets([{r:'',w:''},{r:'',w:''},{r:'',w:''}]);$('liftBtn').textContent='Add lift';$('liftCancel').hidden=true}
+$('addSet').onclick=()=>{const s=readSets();const l=s[s.length-1]||{r:'',w:''};s.push({...l});drawSets(s)};
+$('sets').onclick=e=>{const b=e.target.closest('[data-rmset]');if(!b)return;const s=readSets();s.splice(+b.dataset.rmset,1);drawSets(s.length?s:[{r:'',w:''}])};
+$('liftCancel').onclick=resetLift;
+$('liftForm').onsubmit=e=>{e.preventDefault();const name=$('liftName').value.trim();const sets=readSets().filter(s=>s.r!==''||s.w!=='').map(s=>({r:num(s.r),w:num(s.w)}));if(!name||!sets.length){$('sets').querySelector('input')?.focus();return}
+  if(editLift){const l=draft.lifts.find(x=>x.id===editLift);if(l){l.name=name;l.sets=sets}}else draft.lifts.push({id:uid(),name,sets});resetLift();setDirty()};
+$('mName').addEventListener('change',()=>{const n=$('mName').value.trim().toLowerCase();const m=Object.values(days).concat([draft]).flatMap(d=>d.meals).reverse().find(x=>x.name.toLowerCase()===n);if(m){$('mCal').value=m.cal;$('mP').value=m.p;$('mC').value=m.c;$('mF').value=m.f}});
+$('mealForm').onsubmit=e=>{e.preventDefault();draft.meals.push({id:uid(),name:$('mName').value.trim(),cal:num($('mCal').value),p:num($('mP').value),c:num($('mC').value),f:num($('mF').value)});e.target.reset();setDirty();$('mName').focus()};
+$('cardioForm').onsubmit=e=>{e.preventDefault();draft.cardio.push({id:uid(),act:$('cAct').value.trim(),min:num($('cMin').value)});e.target.reset();setDirty()};
+['bw','bf','sm'].forEach(k=>$(k).addEventListener('input',()=>{const v=$(k).value;draft[k]=v===''?null:num(v);dirty=true;$('saveBtn').disabled=false;setStatus('Unsaved changes',true)}));
+$('v-today').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');if(d){const[k,id]=d.dataset.del.split(':');draft[k]=draft[k].filter(x=>x.id!==id);if(editLift===id)resetLift();setDirty();return}
+  const ed=e.target.closest('[data-edit]');if(ed){const l=draft.lifts.find(x=>x.id===ed.dataset.edit);if(!l)return;editLift=l.id;$('liftName').value=l.name;drawSets(l.sets);$('liftBtn').textContent='Update lift';$('liftCancel').hidden=false;$('liftForm').scrollIntoView({block:'center'});$('liftForm').classList.remove('flash');void $('liftForm').offsetWidth;$('liftForm').classList.add('flash')}
+});
+/* Log weight: saves only the weigh-in to today's stored day, leaving other unsaved edits alone */
+const has=v=>v!=null&&v!=='';
+function canon(v){if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(k=>has(v[k])).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v)}
+function weightNote(){const s=days[todayKey],n=$('wNote');if(!s||!(has(s.bw)||has(s.bf)||has(s.sm))){n.textContent='Not logged yet today';n.style.color='var(--mute)';return}
+  n.textContent='✓ Logged: '+[has(s.bw)&&s.bw+' lb',has(s.bf)&&s.bf+'% fat',has(s.sm)&&s.sm+' lb muscle'].filter(Boolean).join(' · ');n.style.color='var(--grn)'}
+$('logW').onclick=async()=>{
+  if(!(has(draft.bw)||has(draft.bf)||has(draft.sm))){$('bw').focus();$('wNote').textContent='Enter your weight first';$('wNote').style.color='var(--red)';return}
+  const s=days[todayKey]?clone(days[todayKey]):blank(todayKey);s.bw=draft.bw??null;s.bf=draft.bf??null;s.sm=draft.sm??null;
+  await persist(s);dirty=canon(s)!==canon(draft);renderToday()};
+$('saveBtn').onclick=async()=>{await persist(draft);dirty=false;savedAt=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});renderToday()};
+
+/* rollover: when the date changes, keep yesterday and start a blank day */
+async function checkRollover(){const k=keyOf(new Date());if(k===todayKey)return;if(dirty)await persist(draft);todayKey=k;draft=days[k]?clone(days[k]):blank(k);dirty=false;savedAt=null;resetLift();render()}
+setInterval(checkRollover,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRollover()});
+
+/* ---------- history ---------- */
+function renderHistory(){
+  const past=Object.values(days).filter(d=>d.date<todayKey).sort((a,b)=>a.date<b.date?1:-1);
+  $('histList').innerHTML=past.length?past.map(d=>{const t=totals(d);return `<details class="day"><summary><b>${esc(fmtDate(d.date,{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</b><span>${d.bw?esc(d.bw)+' lb · ':''}${d.bf?esc(d.bf)+'% fat · ':''}${d.sm?esc(d.sm)+' lb muscle · ':''}${Math.round(t.cal)} cal · ${d.lifts.length} lifts · ${t.min} min cardio</span></summary><div class="dbody">
+   <h3>Workouts</h3>${d.lifts.map(l=>`<p><b>${esc(l.name)}</b>: ${l.sets.map(s=>esc(s.r)+'×'+esc(s.w)).join(', ')}</p>`).join('')||'<p class="empty">None</p>'}
+   <h3>Meals</h3>${d.meals.map(m=>`<p>${esc(m.name)}: ${esc(m.cal)} cal, P ${esc(m.p)} / C ${esc(m.c)} / F ${esc(m.f)}</p>`).join('')||'<p class="empty">None</p>'}
+   <p style="margin-top:6px"><b>Total</b>: ${Math.round(t.cal)} cal, P ${Math.round(t.p)}g, C ${Math.round(t.c)}g, F ${Math.round(t.f)}g</p>
+   <h3>Cardio</h3>${d.cardio.map(c=>`<p>${esc(c.act)}: ${esc(c.min)} min</p>`).join('')||'<p class="empty">None</p>'}
+   <div class="confirm" style="margin-top:12px">${confirmDel===d.date?`Delete this day for good?<button class="btn" style="background:var(--red);color:#fff" data-hdel="${esc(d.date)}">Delete</button><button class="ghost" data-hcancel>Keep</button>`:`<button class="ghost" data-hask="${esc(d.date)}">Delete day</button>`}</div>
+  </div></details>`}).join(''):'<div class="card"><h2>No past days yet</h2><p class="empty">Each day you save is archived here at midnight.</p></div>';
+  $('histActs').innerHTML=(Object.keys(days).length?(confirmClear?`<span class="confirm">Erase every day, including today?<button class="btn" style="background:var(--red);color:#fff" data-clearyes>Erase all</button><button class="ghost" data-clearno>Cancel</button></span>`:'<button class="ghost" data-clear>Erase all data</button>'):'');
+}
+$('v-history').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;const open=t.closest('details');
+  if(t.dataset.hask){confirmDel=t.dataset.hask}else if('hcancel' in t.dataset){confirmDel=null}else if(t.dataset.hdel){await remove(t.dataset.hdel);confirmDel=null}
+  else if('clear' in t.dataset){confirmClear=true}else if('clearno' in t.dataset){confirmClear=false}
+  else if('clearyes' in t.dataset){for(const k of Object.keys(days))await remove(k);draft=blank(todayKey);dirty=false;confirmClear=false;render();return}
+  const keep=open&&!t.dataset.hdel?open.querySelector('summary b').textContent:null;renderHistory();
+  if(keep)[...document.querySelectorAll('details.day')].find(d=>d.querySelector('summary b').textContent===keep)?.setAttribute('open','')
+});
+/* ---------- trends ---------- */
+function niceTicks(lo,hi,n){const span=hi-lo||1,step0=span/n,mag=10**Math.floor(Math.log10(step0)),step=[1,2,2.5,5,10].map(m=>m*mag).find(x=>x>=step0);const a=Math.floor(lo/step)*step,t=[];for(let v=a;v<=hi+step*.999;v+=step)t.push(+v.toFixed(6));return t}
+function lineChart(svg,series,unit){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const pts=series.flatMap(s=>s.pts);if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Nothing to chart yet</text>`;return}
+  const m={l:44,r:W<520?52:96,t:14,b:28};
+  let x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(...pts.map(p=>p.x));if(x0===x1){x0-=864e5*3;x1+=864e5*3}
+  const ys=pts.map(p=>p.y),pad=Math.max(1,(Math.max(...ys)-Math.min(...ys))*.12);const tk=niceTicks(Math.min(...ys)-pad,Math.max(...ys)+pad,4);const y0=tk[0],y1=tk[tk.length-1];
+  const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>m.t+(1-(y-y0)/(y1-y0||1))*(H-m.t-m.b);
+  let o=tk.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('');
+  const nx=W<520?3:5;for(let i=0;i<nx;i++){const x=x0+(x1-x0)*i/(nx-1);o+=`<text x="${X(x)}" y="${H-6}" text-anchor="${i===0?'start':i===nx-1?'end':'middle'}">${new Date(x).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</text>`}
+  const ends=[];
+  series.forEach(s=>{if(!s.pts.length)return;const p=s.pts.map(q=>`${X(q.x).toFixed(1)},${Y(q.y).toFixed(1)}`);
+    o+=`<polyline points="${p.join(' ')}" fill="none" stroke="var(${s.c})" stroke-width="${series.length>1?2.5:3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    o+=s.pts.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${s.pts.length>40?2:3.2}" fill="var(${s.c})"><title>${esc(s.n)}: ${q.y} ${unit}</title></circle>`).join('');
+    const l=s.pts[s.pts.length-1];ends.push({y:Y(l.y),x:X(l.x),t:(W<520?'':s.n.split(' ')[0]+' ')+l.y,c:s.c})});
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  o+=ends.map(e=>`<text x="${e.x+8}" y="${e.y+4}" style="fill:var(${e.c});font-weight:600">${esc(e.t)}</text>`).join('');
+  svg.innerHTML=o;
+}
+function bwSeries(){const k=METRICS[metric].k,cut=range?Date.now()-range*864e5:0;return allDays().filter(d=>d[k]!=null&&d[k]!==''&&parseKey(d.date)>=cut).map(d=>({x:parseKey(d.date).getTime(),y:d[k]}))}
+const vol=l=>l.sets.reduce((a,s)=>a+num(s.r)*num(s.w),0);
+function exData(){const m={};allDays().forEach(d=>d.lifts.forEach(l=>{const k=l.name.trim();if(!k)return;(m[k]=m[k]||{});const p=m[k][d.date]||0;m[k][d.date]=liftMode?p+vol(l):Math.max(p,top(l))}));return m}
+function renderTrends(){
+  const pts=bwSeries(),M=METRICS[metric];document.querySelectorAll('#rangeSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===range));
+  document.querySelectorAll('#metricSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===metric));
+  if(pts.length){const f=pts[0].y,l=pts[pts.length-1].y,ch=r1(l-f),good=ch===0||(ch>0)===M.up,ys=pts.map(p=>p.y);
+    $('bwKpi').innerHTML=`<div><b>${esc(l)}${M.u}</b><span>latest</span></div><div><b style="color:var(${good?'--grn':'--red'})">${ch>0?'+':''}${ch}${M.u}</b><span>since ${esc(new Date(pts[0].x).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</span></div><div><b>${M.up?Math.max(...ys):Math.min(...ys)}${M.u}</b><span>${M.up?'highest':'lowest'}</span></div>`}
+  else $('bwKpi').innerHTML=`<p class="empty">Log your ${M.n} in Today's weigh-in to start this chart.</p>`;
+  const ex=exData(),names=Object.keys(ex).sort((a,b)=>Object.keys(ex[b]).length-Object.keys(ex[a]).length);
+  if(!shownEx)shownEx=new Set(names.slice(0,3));
+  $('exTog').innerHTML=names.map((n,i)=>`<button aria-pressed="${shownEx.has(n)}" data-ex="${esc(n)}" style="color:var(${COLORS[i%COLORS.length]})"><i style="background:var(${COLORS[i%COLORS.length]})"></i><span style="color:var(--ink)">${esc(n)}</span></button>`).join('')||'<p class="empty">Log a lift and it shows up here.</p>';
+  const fm=x=>liftMode?Math.round(x).toLocaleString():r1(x);
+  $('exTitle').textContent=liftMode?'Volume by lift':'Highest weight by lift';$('exSub').textContent=liftMode?'reps × weight, all sets':'top set each day';
+  document.querySelectorAll('#liftSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===liftMode));
+  $('exKpi').innerHTML=names.filter(n=>shownEx.has(n)).map(n=>{const v=Object.entries(ex[n]).sort();const f=v[0][1],b=Math.max(...v.map(x=>x[1])),g=b-f;return `<div><b>${fm(b)} lb</b><span>${esc(n)} best${liftMode?' volume':''}${g>0?' · +'+fm(g)+' lb':''}</span></div>`}).join('');
+  $('trendEmpty').innerHTML=allDays().length?'':'<div class="card"><h2>No data yet</h2><p class="empty">Log and save a few days and your trends appear here.</p></div>';
+  drawBw();drawEx();
+}
+const drawBw=()=>lineChart($('bwSvg'),[{n:METRICS[metric].n,c:METRICS[metric].c,pts:bwSeries()}],METRICS[metric].u.trim());
+$('metricSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;metric=+b.dataset.m;renderTrends()};
+const drawEx=()=>{const ex=exData(),names=Object.keys(ex).sort((a,b)=>Object.keys(ex[b]).length-Object.keys(ex[a]).length);lineChart($('exSvg'),names.map((n,i)=>({n,c:COLORS[i%COLORS.length],pts:shownEx&&shownEx.has(n)?Object.entries(ex[n]).sort().map(([k,v])=>({x:parseKey(k).getTime(),y:v})):[]})).filter(s=>s.pts.length),'lb')};
+$('rangeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.r;renderTrends()};
+$('liftSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;liftMode=+b.dataset.l;renderTrends()};
+$('exTog').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;const n=b.dataset.ex;shownEx.has(n)?shownEx.delete(n):shownEx.add(n);renderTrends()};
+const roBw=new ResizeObserver(()=>{if(view==='trends')drawBw()});roBw.observe($('bwFig'));
+const roEx=new ResizeObserver(()=>{if(view==='trends')drawEx()});roEx.observe($('exFig'));
+
+/* ---------- views ---------- */
+function show(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['today','history','trends'].forEach(k=>$('v-'+k).hidden=k!==v);if(location.hash.slice(1)!==v&&v!=='today')history.replaceState(null,'','#'+v);if(v==='today'&&location.hash)history.replaceState(null,'',location.pathname+location.search);render()}
+function render(){if(view==='today')renderToday();else if(view==='history')renderHistory();else renderTrends();$('saveBtn').disabled=!dirty}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['history','trends'].includes(h))show(h)});
+
+loadLocal();if(days[todayKey])draft=clone(days[todayKey]);resetLift();
+const h0=location.hash.slice(1);show(['history','trends'].includes(h0)?h0:'today');
+
+/* durable per-person storage when the viewer is signed in */
+(async()=>{try{
+  const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+  const id=user&&await user.id();if(!db||!id)return;
+  col=db.collection('data/users/'+id);
+  col.onSnapshot(snap=>{
+    const remote={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.date)remote[d.id]=clone(v)});
+    if(snap.empty&&Object.keys(days).length){if(!snap.metadata.fromCache)Object.values(days).forEach(d=>col.doc(d.date).set(clone(d)).catch(()=>{}));return}
+    days=remote;saveLocal();if(!dirty)draft=days[todayKey]?clone(days[todayKey]):blank(todayKey);render()
+  },()=>{col=null});
+}catch(e){col=null}})();
+}
+</script>
+</body></html>

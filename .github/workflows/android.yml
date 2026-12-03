@@ -2,6 +2,9 @@ name: Build Android APK
 
 on:
   push:
+    paths-ignore:
+      - 'bimbys-log/**'
+      - '.github/workflows/bimbys-log.yml'
   workflow_dispatch:
 
 permissions:

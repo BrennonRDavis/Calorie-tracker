@@ -1,0 +1,8 @@
+{
+  "appId": "com.brennon.bimbyslog",
+  "appName": "Bimby's Log",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}
