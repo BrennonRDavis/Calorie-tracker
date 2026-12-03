@@ -8,6 +8,7 @@ import type { FoodItem, LogEntry, Meal } from '../lib/types';
 import { AddFoodSheet, FoodDetailSheet, MacroSplit, NutrientTable, SourceBadge } from './FoodPicker';
 import { Banner, NumInput, Progress, Sheet } from './ui';
 import { showWeight, toLbs, weightUnit } from '../lib/bmr';
+import { InspirationButton } from './Inspiration';
 
 export function TodayTab() {
   const data = useStore((s) => s);
@@ -65,6 +66,8 @@ export function TodayTab() {
           ›
         </button>
       </div>
+
+      <InspirationButton />
 
       <section className="card hero">
         <div className="hero-row">
