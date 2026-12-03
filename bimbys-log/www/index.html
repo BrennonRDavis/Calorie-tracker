@@ -50,7 +50,7 @@ main{padding-block:20px 120px}
 form{background:var(--panel);border-radius:10px;padding:12px;display:grid;gap:10px}
 .row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
 label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
-input{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--mute) 45%,transparent);border-radius:8px;padding:10px;min-height:44px;width:100%}
+input,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--mute) 45%,transparent);border-radius:8px;padding:10px;min-height:44px;width:100%}
 input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .sets{display:grid;gap:6px}
 .set{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
@@ -78,6 +78,24 @@ details.day summary span{color:var(--mute);font-size:14px}
 .fig{position:relative;height:280px;margin-top:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .kpi{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:4px}
+textarea{resize:vertical;line-height:1.4}
+.ask{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;display:grid;gap:8px}
+.ask label{font-size:14px}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:28px;margin-bottom:6px}
+dialog .acts button{flex:1}
+#inspDlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:#000;color:#fff;padding:0}
+#inspDlg[open]{display:flex;flex-direction:column}
+#inspDlg .pic{flex:1;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px 12px;min-height:0}
+#inspDlg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+#inspDlg .none{text-align:center;color:#c9ccd1;font-size:17px;padding:0 24px}
+#inspDlg .none b{display:block;font:700 30px "Barlow Condensed",sans-serif;color:#fff;margin-bottom:6px}
+#inspDlg .acts{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));justify-content:center}
+#inspDlg .ghost{color:#fff;border-color:#4a4e55}
+#inspDlg .btn{background:#fff;color:#000}
+.insp{background:none;border:1px solid var(--line);color:var(--ink);padding:10px 14px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;max-width:90vw;text-align:center;z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 .kpi b{font:700 34px "Barlow Condensed",sans-serif;display:block;line-height:1}
 .kpi span{font-size:13px;color:var(--mute)}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
@@ -128,7 +146,11 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:
       </div>
       <div class="acts"><button class="btn">Add meal</button></div>
       <p class="note" style="margin:0">Type a food you've logged before and its macros fill in.</p>
-    </form></div>
+    </form>
+    <div class="ask">
+      <label for="askTxt">Not sure of the numbers? Describe what you ate and ask Claude or Gemini.<textarea id="askTxt" rows="3" placeholder="2 scrambled eggs, a slice of toast with butter and a banana"></textarea></label>
+      <div class="acts"><button type="button" class="btn" id="askBtn">Ask</button></div>
+    </div></div>
   <div class="card"><h2>Cardio <small id="cardioCount"></small></h2>
     <ul class="items" id="cardio"></ul>
     <form id="cardioForm" autocomplete="off">
@@ -155,7 +177,15 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:
   <div id="trendEmpty"></div>
 </section>
 </main>
-<div class="savebar"><div class="wrap"><div class="status" id="status">Nothing logged yet today</div><button class="save" id="saveBtn" disabled>Save day</button></div></div>
+<div class="savebar"><div class="wrap"><button class="insp" id="inspBtn" type="button">Inspiration</button><div class="status" id="status">Nothing logged yet today</div><button class="save" id="saveBtn" disabled>Save day</button></div></div>
+<dialog id="askDlg"><h2>Ask which assistant?</h2>
+  <p class="note" style="font-size:15px;margin:0 0 14px">Your question goes in for you and is also copied. If the box comes up empty, press and hold it and tap Paste.</p>
+  <div class="acts"><button class="btn" data-ai="claude" type="button">Claude</button><button class="btn" data-ai="gemini" type="button">Gemini</button></div>
+  <div class="acts" style="margin-top:8px"><button class="ghost" data-ai="" type="button">Cancel</button></div></dialog>
+<dialog id="inspDlg"><div class="pic" id="inspPic"></div>
+  <div class="acts"><button class="btn" id="inspPick" type="button">Choose picture</button><button class="ghost" id="inspDel" type="button" hidden>Remove</button><button class="ghost" id="inspClose" type="button">Close</button></div></dialog>
+<input type="file" id="inspFile" accept="image/*" hidden>
+<div class="toast" id="toast" role="status" hidden></div>
 <datalist id="liftNames"></datalist><datalist id="mealNames"></datalist><datalist id="cardioNames"></datalist>
 <script>
 {
@@ -326,6 +356,58 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['hi
 
 loadLocal();if(days[todayKey])draft=clone(days[todayKey]);resetLift();
 const h0=location.hash.slice(1);show(['history','trends'].includes(h0)?h0:'today');
+
+/* ---------- phone features (Capacitor) ---------- */
+const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+const plug=n=>native?(Cap.Plugins&&Cap.Plugins[n])||Cap.registerPlugin(n):null;
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
+async function copyText(t){try{const c=plug('Clipboard');if(c)await c.write({string:t});else await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+async function openUrl(u){try{const a=plug('AppLauncher');if(a){await a.openUrl({url:u});return}}catch(e){}window.open(u,'_blank')}
+
+/* Ask: send a free-text meal to Claude or Gemini */
+$('askBtn').onclick=()=>{const t=$('askTxt').value.trim();if(!t){$('askTxt').focus();toast('Describe what you ate first');return}$('askDlg').showModal()};
+$('askDlg').onclick=async e=>{
+  if(e.target===$('askDlg')){$('askDlg').close();return}
+  const b=e.target.closest('[data-ai]');if(!b)return;$('askDlg').close();const ai=b.dataset.ai;if(!ai)return;
+  const t=$('askTxt').value.trim();
+  const q=`Estimate the calories, protein, carbs and fat in this meal. Give the total for each first, then a short breakdown by item.\n\nMeal: ${t}`;
+  const ok=await copyText(q);
+  if(!$('mName').value.trim())$('mName').value=t.length>60?t.slice(0,57)+'...':t;
+  await openUrl(ai==='claude'?'https://claude.ai/new?q='+encodeURIComponent(q):'https://gemini.google.com/app?q='+encodeURIComponent(q));
+  toast(ok?'Question copied. If it is not filled in, press and hold the box and tap Paste.':'Opening '+(ai==='claude'?'Claude':'Gemini')+'...');
+};
+
+/* Daily reminders: 7 AM weigh-in, 8 PM food and activity */
+async function setupReminders(){
+  const LN=plug('LocalNotifications');if(!LN)return;
+  try{
+    let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();if(p.display!=='granted')return;
+    try{await LN.createChannel({id:'reminders',name:'Daily reminders',description:'Morning weigh-in and evening log',importance:4,visibility:1,vibration:true})}catch(e){}
+    await LN.cancel({notifications:[{id:7},{id:20}]});
+    const base={channelId:'reminders',smallIcon:'ic_stat_notify',iconColor:'#d8301f'};
+    await LN.schedule({notifications:[
+      {...base,id:7,title:'Morning weigh-in',body:'Good morning! Step on the scale and log your weight.',schedule:{on:{hour:7,minute:0},allowWhileIdle:true},extra:{go:'weight'}},
+      {...base,id:20,title:'Evening check-in',body:"Log today's food and activity before the day ends.",schedule:{on:{hour:20,minute:0},allowWhileIdle:true},extra:{go:'log'}}
+    ]});
+    LN.addListener('localNotificationActionPerformed',a=>{const go=a&&a.notification&&a.notification.extra&&a.notification.extra.go;show('today');setTimeout(()=>{if(go==='weight')$('bw').focus();else $('mName').scrollIntoView({block:'center'})},300)});
+  }catch(e){}
+}
+setupReminders();
+
+/* Inspiration picture */
+const INSP='ironlog.inspiration';
+function drawInsp(){const src=localStorage.getItem(INSP);
+  $('inspPic').innerHTML=src?`<img alt="Your inspiration" src="${src}">`:'<div class="none"><b>Inspiration</b>Pick a picture that keeps you going. It shows here whenever you tap Inspiration.</div>';
+  $('inspPick').textContent=src?'Change picture':'Choose picture';$('inspDel').hidden=!src}
+$('inspBtn').onclick=()=>{drawInsp();$('inspDlg').showModal()};
+$('inspClose').onclick=()=>$('inspDlg').close();
+$('inspPick').onclick=()=>$('inspFile').click();
+$('inspDel').onclick=()=>{localStorage.removeItem(INSP);drawInsp()};
+$('inspFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const bmp=await createImageBitmap(f);
+    for(const max of [1600,1200,900]){const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+      try{localStorage.setItem(INSP,c.toDataURL('image/jpeg',.85));drawInsp();return}catch(err){}}
+    toast('That picture is too big to save. Try another one.')}catch(err){toast('Could not open that picture.')}};
 
 /* durable per-person storage when the viewer is signed in */
 (async()=>{try{

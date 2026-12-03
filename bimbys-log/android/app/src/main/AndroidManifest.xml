@@ -38,4 +38,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the 7 AM and 8 PM reminders fire on time instead of being delayed by battery saving. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>
