@@ -7,17 +7,30 @@ import type { FoodItem, LogEntry, Meal } from '../lib/types';
 import { Chips, Field, NumInput, Sheet } from './ui';
 import { CustomFoodForm } from './CustomFoodForm';
 import { afterLogChange } from '../lib/alerts';
+import { AskPane } from './AskPane';
 
-const SOURCE_LABEL = { usda: 'USDA', off: 'Open Food Facts', custom: 'My food' } as const;
+const SOURCE_LABEL = { usda: 'USDA', off: 'Open Food Facts', custom: 'My food', ai: 'AI estimate' } as const;
+
+export { SOURCE_LABEL };
 
 export function SourceBadge({ source }: { source: FoodItem['source'] }) {
   return <span className={`badge badge-${source}`}>{SOURCE_LABEL[source]}</span>;
 }
 
-type Tab = 'search' | 'mine' | 'recent' | 'barcode';
+type Tab = 'search' | 'ask' | 'mine' | 'recent' | 'barcode';
 
-export function AddFoodSheet({ date, meal, onClose }: { date: string; meal: Meal; onClose: () => void }) {
-  const [tab, setTab] = useState<Tab>('search');
+export function AddFoodSheet({
+  date,
+  meal,
+  onClose,
+  startTab = 'search',
+}: {
+  date: string;
+  meal: Meal;
+  onClose: () => void;
+  startTab?: Tab;
+}) {
+  const [tab, setTab] = useState<Tab>(startTab);
   const [picked, setPicked] = useState<FoodItem | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -51,12 +64,14 @@ export function AddFoodSheet({ date, meal, onClose }: { date: string; meal: Meal
         onChange={setTab}
         options={[
           { value: 'search', label: 'Search' },
+          { value: 'ask', label: '✨ Ask AI' },
           { value: 'mine', label: 'My foods' },
           { value: 'recent', label: 'Recent' },
           { value: 'barcode', label: 'Barcode' },
         ]}
       />
       {tab === 'search' && <SearchPane onPick={setPicked} />}
+      {tab === 'ask' && <AskPane onPick={setPicked} />}
       {tab === 'mine' && <MyFoodsPane onPick={setPicked} onCreate={() => setCreating(true)} />}
       {tab === 'recent' && <RecentPane onPick={setPicked} />}
       {tab === 'barcode' && <BarcodePane onPick={setPicked} />}
@@ -374,7 +389,10 @@ export function FoodDetailSheet({
         </Field>
         <MacroSplit n={total} />
         <NutrientTable n={total} />
-        {food.source !== 'custom' && (
+        {food.source === 'ai' && (
+          <p className="muted small">Nutrition estimated by an AI assistant. Double-check anything that looks off.</p>
+        )}
+        {(food.source === 'usda' || food.source === 'off') && (
           <p className="muted small">
             Nutrition from {SOURCE_LABEL[food.source]}. Values are estimates and may be incomplete.
           </p>

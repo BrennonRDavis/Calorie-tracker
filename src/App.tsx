@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { handleBack } from './lib/back';
 import { reschedule } from './lib/notifications';
 import { getState, subscribe } from './lib/store';
@@ -46,6 +47,16 @@ export default function App() {
       subs.forEach((p) => void p.then((s) => s.remove()));
     };
   }, [tab]);
+
+  // Tapping a notification opens the matching tab (weigh-in → History).
+  useEffect(() => {
+    if (!isNative()) return;
+    const sub = LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
+      const t = a.notification.extra?.tab;
+      if (t === 'history' || t === 'today') setTab(t);
+    });
+    return () => void sub.then((s) => s.remove());
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);

@@ -10,6 +10,9 @@ everything stays on your phone.
   - [Open Food Facts](https://world.openfoodfacts.org/) (packaged foods, barcode lookup)
 - **Full breakdown** – calories, protein, carbs, fat, plus fiber, sugar, saturated/trans fat,
   cholesterol, sodium, potassium, calcium, iron and vitamin C when the database has them.
+- **Ask AI** – type something like “4 chicken tacos from Del Taco”, tap Ask Claude or Ask Gemini,
+  copy the reply and paste it back. The app reads the numbers and logs them (optionally saving
+  the result to My foods). Nothing is sent anywhere unless you tap one of those buttons.
 - **Custom foods** – save your own items (e.g. “turkey burger – 320 kcal, 28 g protein”) and
   reuse them. Private to you; stored only on the device.
 - **History** – 7 / 30 / 90 day and all-time charts for calories (columns vs. goal) and
@@ -17,7 +20,8 @@ everything stays on your phone.
 - **Goals** – BMR (Mifflin-St Jeor) and maintenance calculator. Enter your weight and goal
   weight to get a table of daily calorie targets by pace. Loss is capped at **2 lbs/week**, with
   warnings when a target goes below a safe minimum.
-- **Notifications** – customizable meal reminders (times, messages, which meal), skip if
+- **Notifications** – a 7:00 AM weigh-in reminder and an 8:00 PM “log food and exercise”
+  reminder by default, plus customizable meal reminders (times, messages, which meal), skip if
   already logged, a daily check-in that warns if you're under or over your goal (thresholds
   adjustable), and an instant alert when a meal puts you over.
 - **Full report** – every recorded day in column charts, line graphs and tables, exported as a

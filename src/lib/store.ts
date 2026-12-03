@@ -1,7 +1,13 @@
 import { useSyncExternalStore } from 'react';
-import type { AppData, FoodItem, Goals, NotificationSettings, Profile } from './types';
+import type { AppData, FoodItem, Goals, MealReminder, NotificationSettings, Profile } from './types';
 
 const STORAGE_KEY = 'calorie-tracker:data:v1';
+
+/** Daily weigh-in and evening check-in, added in version 2. */
+const V2_REMINDERS: MealReminder[] = [
+  { id: 'r-weight', label: 'Time to log your weight', meal: 'weight', time: '07:00', enabled: true },
+  { id: 'r-evening', label: "Log today's food and exercise", meal: 'always', time: '20:00', enabled: true },
+];
 
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   enabled: false,
@@ -9,7 +15,9 @@ export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
     { id: 'r-breakfast', label: 'Log your breakfast', meal: 'breakfast', time: '09:00', enabled: true },
     { id: 'r-lunch', label: 'Log your lunch', meal: 'lunch', time: '13:00', enabled: true },
     { id: 'r-dinner', label: 'Log your dinner', meal: 'dinner', time: '19:00', enabled: true },
+    ...V2_REMINDERS,
   ],
+  remindersVersion: 2,
   skipIfLogged: true,
   summaryEnabled: true,
   summaryTime: '20:30',
@@ -58,6 +66,14 @@ export function normalize(raw: unknown): AppData {
   const d = defaultData();
   if (!raw || typeof raw !== 'object') return d;
   const r = raw as Partial<AppData>;
+  const notifications = { ...d.settings.notifications, ...(r.settings?.notifications ?? {}) };
+  const savedNs = r.settings?.notifications;
+  if (savedNs && (savedNs.remindersVersion ?? 1) < 2) {
+    // Existing installs: add the weigh-in and evening reminders once.
+    const have = new Set(notifications.mealReminders.map((m) => m.id));
+    notifications.mealReminders = [...notifications.mealReminders, ...V2_REMINDERS.filter((m) => !have.has(m.id))];
+    notifications.remindersVersion = 2;
+  }
   return {
     version: 1,
     logs: Array.isArray(r.logs) ? r.logs : [],
@@ -69,10 +85,7 @@ export function normalize(raw: unknown): AppData {
     settings: {
       ...d.settings,
       ...(r.settings ?? {}),
-      notifications: {
-        ...d.settings.notifications,
-        ...(r.settings?.notifications ?? {}),
-      },
+      notifications,
     },
   };
 }

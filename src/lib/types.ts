@@ -18,7 +18,7 @@ export type NutrientKey =
 
 export type Nutrients = Partial<Record<NutrientKey, number>>;
 
-export type FoodSource = 'usda' | 'off' | 'custom';
+export type FoodSource = 'usda' | 'off' | 'custom' | 'ai';
 
 /** A way to measure a food. `factor` multiplies the food's base nutrients. */
 export interface ServingOption {
@@ -86,7 +86,8 @@ export interface Goals {
 export interface MealReminder {
   id: string;
   label: string;
-  meal: Meal | 'any';
+  /** What it's for: a meal ('any' = any food), 'weight' (skips if weighed in), or 'always'. */
+  meal: Meal | 'any' | 'weight' | 'always';
   time: string; // HH:MM
   enabled: boolean;
 }
@@ -108,6 +109,8 @@ export interface NotificationSettings {
   instantOverAlert: boolean;
   /** Send a positive note when you're on track. */
   onTrackNote: boolean;
+  /** Bumped when new default reminders are added, so existing installs get them once. */
+  remindersVersion?: number;
 }
 
 export interface Settings {

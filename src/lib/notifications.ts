@@ -22,6 +22,13 @@ export interface PlannedNotification {
   at: Date;
 }
 
+/** True if a reminder's job is already done for that day (so it can be skipped). */
+function reminderDone(data: AppData, meal: string, dateKey: string): boolean {
+  if (meal === 'always') return false;
+  if (meal === 'weight') return data.weights.some((w) => w.date === dateKey);
+  return data.logs.some((l) => l.date === dateKey && (meal === 'any' || l.meal === meal));
+}
+
 function atTime(dateKey: string, hhmm: string): Date {
   const [h, m] = hhmm.split(':').map(Number);
   const d = fromDateKey(dateKey);
@@ -67,14 +74,16 @@ export function planNotifications(data: AppData, now = new Date()): PlannedNotif
       if (!r.enabled) return;
       const at = atTime(dateKey, r.time);
       if (at <= now) return;
-      if (ns.skipIfLogged) {
-        const logged = data.logs.some((l) => l.date === dateKey && (r.meal === 'any' || l.meal === r.meal));
-        if (logged) return;
-      }
+      if (ns.skipIfLogged && reminderDone(data, r.meal, dateKey)) return;
+      const weight = r.meal === 'weight';
       out.push({
         id: day * 100 + idx + 1,
-        title: r.label || 'Time to log a meal',
-        body: 'Tap to open Calorie Tracker and log what you ate.',
+        title: r.label || (weight ? 'Time to log your weight' : 'Time to log a meal'),
+        body: weight
+          ? 'Tap to record this morning\'s weigh-in.'
+          : r.meal === 'always'
+            ? 'Tap to open Calorie Tracker.'
+            : 'Tap to open Calorie Tracker and log what you ate.',
         at,
       });
     });
@@ -166,6 +175,7 @@ export async function rescheduleNow(data: AppData) {
         channelId: CHANNEL_ID,
         schedule: { at: p.at, allowWhileIdle: true },
         smallIcon: 'ic_stat_notify',
+        extra: { tab: 'today' },
       })),
     });
   } catch (e) {

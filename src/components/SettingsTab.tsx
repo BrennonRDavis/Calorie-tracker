@@ -87,7 +87,7 @@ export function SettingsTab({ onOpenReport }: { onOpenReport: () => void }) {
               </Banner>
             )}
 
-            <h4>Meal reminders</h4>
+            <h4>Reminders</h4>
             {ns.mealReminders.map((r) => (
               <div key={r.id} className="reminder">
                 <input
@@ -105,7 +105,9 @@ export function SettingsTab({ onOpenReport }: { onOpenReport: () => void }) {
                         for {m.label}
                       </option>
                     ))}
-                    <option value="any">any meal</option>
+                    <option value="any">any food</option>
+                    <option value="weight">weigh-in</option>
+                    <option value="always">every day</option>
                   </select>
                 </div>
                 <button
@@ -133,7 +135,7 @@ export function SettingsTab({ onOpenReport }: { onOpenReport: () => void }) {
             <Toggle
               checked={ns.skipIfLogged}
               onChange={(v) => setNs({ skipIfLogged: v })}
-              label="Skip a reminder if that meal is already logged"
+              label="Skip a reminder if it's already done (meal or weight logged)"
             />
 
             <h4>Calorie alerts</h4>

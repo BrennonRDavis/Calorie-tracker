@@ -6,15 +6,17 @@ import { fmt, fmtAuto, MACROS, MEALS, sumNutrients } from '../lib/nutrition';
 import { setState, useStore } from '../lib/store';
 import type { FoodItem, LogEntry, Meal } from '../lib/types';
 import { AddFoodSheet, FoodDetailSheet, MacroSplit, NutrientTable, SourceBadge } from './FoodPicker';
-import { Banner, Progress, Sheet } from './ui';
+import { Banner, NumInput, Progress, Sheet } from './ui';
+import { showWeight, toLbs, weightUnit } from '../lib/bmr';
 
 export function TodayTab() {
   const data = useStore((s) => s);
   const [date, setDate] = useState(todayKey());
-  const [adding, setAdding] = useState<Meal | null>(null);
+  const [adding, setAdding] = useState<{ meal: Meal; ask: boolean } | null>(null);
   const [viewing, setViewing] = useState<LogEntry | null>(null);
   const [editing, setEditing] = useState<{ entry: LogEntry; food: FoodItem } | null>(null);
   const [showDetails, setShowDetails] = useState(false);
+  const [weightIn, setWeightIn] = useState<number | undefined>();
 
   const entries = data.logs.filter((l) => l.date === date);
   const totals = sumNutrients(entries.map((e) => e.nutrients));
@@ -110,6 +112,8 @@ export function TodayTab() {
 
       {status && <Banner kind={status.kind}>{status.text}</Banner>}
 
+      <WeighIn date={date} value={weightIn} onChange={setWeightIn} />
+
       {MEALS.map((m) => {
         const list = entries.filter((e) => e.meal === m.key);
         const kcal = list.reduce((a, e) => a + (e.nutrients.calories ?? 0), 0);
@@ -135,14 +139,26 @@ export function TodayTab() {
                 </div>
               </button>
             ))}
-            <button className="add-btn" onClick={() => setAdding(m.key)}>
-              + Add food
-            </button>
+            <div className="add-row">
+              <button className="add-btn" onClick={() => setAdding({ meal: m.key, ask: false })}>
+                + Add food
+              </button>
+              <button className="add-btn ask-btn" onClick={() => setAdding({ meal: m.key, ask: true })}>
+                ✨ Ask
+              </button>
+            </div>
           </section>
         );
       })}
 
-      {adding && <AddFoodSheet date={date} meal={adding} onClose={() => setAdding(null)} />}
+      {adding && (
+        <AddFoodSheet
+          date={date}
+          meal={adding.meal}
+          startTab={adding.ask ? 'ask' : 'search'}
+          onClose={() => setAdding(null)}
+        />
+      )}
 
       {viewing && (
         <Sheet title={viewing.name} onClose={() => setViewing(null)}>
@@ -208,5 +224,44 @@ export function TodayTab() {
         </Sheet>
       )}
     </div>
+  );
+}
+
+/** Quick weigh-in for the selected day. */
+function WeighIn({ date, value, onChange }: { date: string; value: number | undefined; onChange: (v: number | undefined) => void }) {
+  const weights = useStore((s) => s.weights);
+  const units = useStore((s) => s.profile.units);
+  const logged = weights.find((w) => w.date === date);
+  const save = () => {
+    if (!value || value <= 0) return;
+    const lbs = toLbs(value, units);
+    setState((s) => ({
+      ...s,
+      weights: [...s.weights.filter((w) => w.date !== date), { date, lbs }],
+      profile: date === todayKey() ? { ...s.profile, weightLbs: lbs } : s.profile,
+    }));
+    onChange(undefined);
+  };
+  return (
+    <section className="card weigh-in">
+      <span className="weigh-label">⚖️ Weight</span>
+      {logged && value === undefined ? (
+        <>
+          <strong>
+            {showWeight(logged.lbs, units)} {weightUnit(units)}
+          </strong>
+          <button className="link-btn small" onClick={() => onChange(showWeight(logged.lbs, units))}>
+            Change
+          </button>
+        </>
+      ) : (
+        <>
+          <NumInput value={value} onChange={onChange} min={0} placeholder={weightUnit(units)} />
+          <button className="btn primary small-btn" onClick={save} disabled={!value}>
+            Save
+          </button>
+        </>
+      )}
+    </section>
   );
 }

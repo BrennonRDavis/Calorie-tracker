@@ -786,3 +786,55 @@ textarea:focus {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Ask AI */
+.add-row {
+  display: flex;
+  gap: 8px;
+}
+.add-row .add-btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.add-row .ask-btn {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+}
+.ask-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ask-buttons .btn {
+  flex: 1;
+}
+.ai-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0;
+}
+.ai-totals strong {
+  font-size: 1.3rem;
+}
+.badge-ai {
+  background: var(--info-bg);
+  color: var(--protein);
+}
+
+.weigh-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.weigh-in .weigh-label {
+  font-weight: 600;
+  flex: 1;
+}
+.weigh-in input {
+  max-width: 110px;
+  min-height: 38px;
+  padding: 6px 10px;
+}
